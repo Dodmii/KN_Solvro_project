@@ -1,84 +1,37 @@
 <template>
-  <div class="hello">
-  <div class="container mt-5">
-    
-    <ul class="list-group">
-      <li 
-        v-for="cocktail in cocktailsList" 
-        :key="cocktail.id" 
-        class="list-group-item d-flex justify-content-between align-items-center shadow-sm mb-2"
-  
-      >
-        <img :src="cocktail.imageUrl">
-        <div>{{ cocktail.imageUrl }}</div>
-      </li>
-    </ul>
-
-    <div>{{ cocktailsList }}</div>
-  </div>
-
+  <div>
+    <h1>Test połączenia</h1>
+    <div v-if="isLoading" style="color: orange;">Ładowanie...</div>
+    <div v-else-if="data" style="color: green;">{{ data }}</div>
   </div>
 </template>
 
 <script>
-import { ref} from 'vue'
-import axios from 'axios'
+import { useQuery } from '@tanstack/vue-query';
 
-export default {
-  name: 'HelloWorld',
+export default ({
+  name: 'TestComponent',
+  setup() {
+    // 1. Funkcja fetch
+    const fetchTest = async () => {
+      const response = await fetch('https://cocktails.solvro.pl/api/v1/cocktails');
+      if (!response.ok) throw new Error('Błąd');
+      return response.json();
+    };
 
+    // 2. Vue Query
+    const { data, isLoading, isError, error } = useQuery({
+      queryKey: ['test-cocktails'],
+      queryFn: fetchTest,
+    });
 
-
-  data(){
-    return{
-      
-      cocktailsList: ref([]),
-      error: ref(null)
-    }
+    // 3. W starym zapisie MUSIMY zwrócić zmienne, żeby template je widział
+    return {
+      data,
+      isLoading,
+      isError,
+      error
+    };
   },
-  methods:{
-      getCocktails()
-  {
-    axios('https://cocktails.solvro.pl/api/v1/cocktails')
-    .then((res) => {
-            console.log(res);
-            this.cocktailsList=res.data.data;
-        })
-        .catch((error) => {
-          console.error(error);
-        });
-  }
-  },
-
-  created()
-  {
-  this.getCocktails();
-  },
-}
-
-
-
-
+});
 </script>
-
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped>
-img{
-  height: 7rem;
-  width: 7rem;
-}
-h3 {
-  margin: 40px 0 0;
-}
-ul {
-  list-style-type: none;
-  padding: 0;
-}
-li {
-  display: inline-block;
-  margin: 0 10px;
-}
-a {
-  color: #42b983;
-}
-</style>
